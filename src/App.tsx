@@ -232,5 +232,19 @@ export default function Home() {
         <span className="intro-word" data-text="it's mine now" aria-hidden="true">it's mine now</span>
       </motion.div>
     </div>}
-    <main className="bg-[#060308] text-white" style={{ fontFamily: '"Space Mono", monospace', visibility: entered ? "visible" : "hidden" }} aria-hidden={!entered}><Hero entranceComplete={entered} onReady={onReady} /><AboutSystemSection /><FocusSection /><MetricsStrip /><LayersSection /><ProjectsSection /><DisciplineSection /><ProcessSection /><ContactSection /></main></>;
+    <main className="bg-[#060308] text-white" style={{ fontFamily: '"Space Mono", monospace', visibility: entered ? "visible" : "hidden" }} aria-hidden={!entered}>
+      <div className="pointer-events-none fixed left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 sm:gap-4">
+        <img
+          src="/loopy.png"
+          alt="Loopy"
+          className="h-36 w-36 rounded-2xl object-cover shadow-2xl sm:h-52 sm:w-52"
+        />
+        <img
+          src="/cat.jpg"
+          alt="Thumbs up cat"
+          className="h-36 w-36 rounded-2xl object-cover shadow-2xl sm:h-52 sm:w-52"
+        />
+      </div>
+      <Hero entranceComplete={entered} onReady={onReady} /><AboutSystemSection /><FocusSection /><MetricsStrip /><LayersSection /><ProjectsSection /><DisciplineSection /><ProcessSection /><ContactSection />
+    </main></>;
 }
