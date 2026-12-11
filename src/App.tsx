@@ -1,10 +1,9 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Blocks, Cloud, Code2, Eye, Search, ShieldCheck, Workflow } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-const videos = {
-  hero: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_083515_290e5a10-0b95-41af-a5e2-32b6389baa4d.mp4",
-};
+// 원하는 멋진 배경 사진 URL로 언제든 교체할 수 있습니다.
+const heroImage = "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=2400&q=85";
 
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+~|}{[]:;?><";
 const randomCharacter = () => characters[Math.floor(Math.random() * characters.length)];
@@ -79,36 +78,38 @@ function Navbar({ visible }: { visible: boolean }) {
 }
 
 function Hero({ entranceComplete, onReady }: { entranceComplete: boolean; onReady: () => void }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const targetTime = useRef(0);
-  const seeking = useRef(false);
-  const lastX = useRef<number | null>(null);
-  const seek = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || !Number.isFinite(video.duration) || seeking.current || Math.abs(video.currentTime - targetTime.current) < 0.01) return;
-    seeking.current = true;
-    video.currentTime = targetTime.current;
-  }, []);
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const loaded = () => { video.pause(); video.currentTime = 0; targetTime.current = 0; };
-    const seeked = () => { seeking.current = false; seek(); };
-    video.addEventListener("loadedmetadata", loaded); video.addEventListener("seeked", seeked);
-    return () => { video.removeEventListener("loadedmetadata", loaded); video.removeEventListener("seeked", seeked); };
-  }, [seek]);
-  const scrub = (event: React.MouseEvent<HTMLElement>) => {
-    const video = videoRef.current;
-    if (!entranceComplete || !video || !Number.isFinite(video.duration)) return;
-    if (lastX.current === null) { lastX.current = event.clientX; return; }
-    const delta = event.clientX - lastX.current;
-    lastX.current = event.clientX;
-    targetTime.current = Math.min(video.duration, Math.max(0, targetTime.current + (delta / window.innerWidth) * video.duration * 1.6));
-    seek();
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const reducedMotion = useReducedMotion();
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLElement>) => {
+    if (!entranceComplete || reducedMotion) return;
+    const { innerWidth, innerHeight } = window;
+    const x = (event.clientX / innerWidth - 0.5) * -28;
+    const y = (event.clientY / innerHeight - 0.5) * -28;
+    setOffset({ x, y });
   };
-  return <section id="top" onMouseMove={scrub} onMouseLeave={() => { lastX.current = null; }} className="relative flex h-screen h-[100dvh] min-h-[620px] flex-col overflow-hidden px-4 pb-8 pt-20 sm:px-6 sm:pb-12 sm:pt-24 md:px-8">
-    <video ref={videoRef} onLoadedData={onReady} onError={onReady} aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" src={videos.hero} muted playsInline preload="auto" />
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-[size:24px_24px] opacity-[.05]" />
+
+  return <section
+    id="top"
+    onMouseMove={handleMouseMove}
+    onMouseLeave={() => setOffset({ x: 0, y: 0 })}
+    className="relative flex h-screen h-[100dvh] min-h-[620px] flex-col overflow-hidden px-4 pb-8 pt-20 sm:px-6 sm:pb-12 sm:pt-24 md:px-8"
+  >
+    {/* 배경 사진 + 부드러운 마우스 패럴랙스 효과 */}
+    <motion.img
+      src={heroImage}
+      onLoad={onReady}
+      onError={onReady}
+      alt=""
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full object-cover brightness-[0.72] contrast-[1.08]"
+      animate={{ scale: 1.08, x: offset.x, y: offset.y }}
+      transition={{ type: "spring", stiffness: 70, damping: 20 }}
+    />
+    {/* 텍스트 가독성과 몽환적인 다크 톤을 살려주는 그라데이션 오버레이 */}
+    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060308]/55 via-fuchsia-950/20 to-[#060308]" />
+    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-[size:24px_24px] opacity-[.06]" />
+
     <div className="watermark pointer-events-none absolute left-1/2 top-[calc(50%+50px)] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(120px,30vw,521px)] uppercase tracking-[-4px]">Breakpack</div>
     <Navbar visible={entranceComplete} /><div className="flex-1" />
     <motion.div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between" animate={{ opacity: entranceComplete ? 1 : 0 }} initial={{ opacity: 0 }} transition={{ duration: 1 }}><div className="flex flex-col gap-4"><h1 className="whitespace-nowrap text-[clamp(40px,10vw,100px)] font-normal leading-[.95] tracking-[-.03em] text-white"><ScrambleIn text="Full Stack" delay={200} triggered={entranceComplete} /><br /><ScrambleIn text="Security" delay={500} triggered={entranceComplete} /></h1><motion.p className="max-w-sm text-[13px] leading-relaxed text-white/60 sm:text-[15px]" initial={{ y: 25, opacity: 0 }} animate={entranceComplete ? { y: 0, opacity: 1 } : {}} transition={{ duration: 0.9, delay: 0.2, ease: [0.215, 0.61, 0.355, 1] }}>I&apos;m KIM KYUNG JIN, a full-stack developer interested in cloud and security. I build practical web services and the infrastructure that keeps them reliable.</motion.p></div><h1 className="whitespace-nowrap text-left text-[clamp(40px,10vw,100px)] font-normal leading-[.95] tracking-[-.03em] text-white md:text-right"><ScrambleIn text="CHA WON JE" delay={700} triggered={entranceComplete} /></h1></motion.div>
@@ -144,7 +145,7 @@ function FocusSection() {
 }
 
 const skillGroups = [
-  ["Frontend", ["React", "JavaScript"]],
+  ["Frontend", ["React", "JavaScript", "what"]],
   ["Backend", ["FastAPI", "Python", "Java", "C"]],
   ["Cloud & Infra", ["Kubernetes", "Docker", "Linux", "Kafka", "CI/CD"]],
   ["Security", ["MITRE ATT&CK", "XSS", "Cryptography", "Runtime Security", "SBOM"]],
@@ -198,7 +199,6 @@ export default function Home() {
 
   useEffect(() => {
     const minimum = setTimeout(() => setIntroPlayed(true), reducedMotion ? 0 : 1800);
-    // A slow or unavailable video must not block access to the portfolio.
     const fallback = setTimeout(onReady, 8000);
     return () => { clearTimeout(minimum); clearTimeout(fallback); };
   }, [onReady, reducedMotion]);
@@ -216,8 +216,22 @@ export default function Home() {
         animate={dismissing ? { opacity: 0, filter: reducedMotion ? "blur(0px)" : "blur(22px)" } : { opacity: 1, filter: "blur(0px)" }}
         transition={{ duration: reducedMotion ? 0 : 0.9, ease: "easeInOut" }}
         onAnimationComplete={() => { if (dismissing) setEntered(true); }}>
-        <span className="intro-word" data-text="breakpack" aria-hidden="true">breakpack</span>
+        <span className="intro-word" data-text="it's mine now" aria-hidden="true">it's mine now</span>
       </motion.div>
     </div>}
-    <main className="bg-[#060308] text-white" style={{ fontFamily: '"Space Mono", monospace', visibility: entered ? "visible" : "hidden" }} aria-hidden={!entered}><Hero entranceComplete={entered} onReady={onReady} /><AboutSystemSection /><FocusSection /><MetricsStrip /><LayersSection /><ProjectsSection /><DisciplineSection /><ProcessSection /><ContactSection /></main></>;
+    <main className="bg-[#060308] text-white" style={{ fontFamily: '"Space Mono", monospace', visibility: entered ? "visible" : "hidden" }} aria-hidden={!entered}>
+      <div className="pointer-events-none fixed left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 sm:gap-4">
+        <img
+          src="/loopy.png"
+          alt="Loopy"
+          className="h-36 w-36 rounded-2xl object-cover shadow-2xl sm:h-52 sm:w-52"
+        />
+        <img
+          src="/cat.jpg"
+          alt="Thumbs up cat"
+          className="h-36 w-36 rounded-2xl object-cover shadow-2xl sm:h-52 sm:w-52"
+        />
+      </div>
+      <Hero entranceComplete={entered} onReady={onReady} /><AboutSystemSection /><FocusSection /><MetricsStrip /><LayersSection /><ProjectsSection /><DisciplineSection /><ProcessSection /><ContactSection />
+    </main></>;
 }
