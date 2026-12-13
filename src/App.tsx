@@ -219,5 +219,5 @@ export default function Home() {
         <span className="intro-word" data-text="breakpack" aria-hidden="true">breakpack</span>
       </motion.div>
     </div>}
-    <main className="bg-[#060308] text-white" style={{ fontFamily: '"Space Mono", monospace', visibility: entered ? "visible" : "hidden" }} aria-hidden={!entered}><Hero entranceComplete={entered} onReady={onReady} /><AboutSystemSection /><FocusSection /><MetricsStrip /><LayersSection /><ProjectsSection /><DisciplineSection /><ProcessSection /><ContactSection /></main></>;
+    <main className="bg-[#060308] text-white" style={{ fontFamily: '"Space Mono", monospace', visibility: entered ? "visible" : "hidden" }} aria-hidden={!entered}><img src="https://png.pngtree.com/png-vector/20241010/ourmid/pngtree-cute-ghost-character-illustration-on-transparent-background-png-image_14031718.png" alt="" style={{ position: "fixed", bottom: "24px", left: "24px", width: "36px", zIndex: 50, pointerEvents: "none" }} /><Hero entranceComplete={entered} onReady={onReady} /><AboutSystemSection /><FocusSection /><MetricsStrip /><LayersSection /><ProjectsSection /><DisciplineSection /><ProcessSection /><ContactSection /></main></>;
 }
