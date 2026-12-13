@@ -88,29 +88,10 @@ function Hero({ entranceComplete, onReady }: { entranceComplete: boolean; onRead
     const y = (event.clientY / innerHeight - 0.5) * -28;
     setOffset({ x, y });
   };
-
-  return <section
-    id="top"
-    onMouseMove={handleMouseMove}
-    onMouseLeave={() => setOffset({ x: 0, y: 0 })}
-    className="relative flex h-screen h-[100dvh] min-h-[620px] flex-col overflow-hidden px-4 pb-8 pt-20 sm:px-6 sm:pb-12 sm:pt-24 md:px-8"
-  >
-    {/* 배경 사진 + 부드러운 마우스 패럴랙스 효과 */}
-    <motion.img
-      src={heroImage}
-      onLoad={onReady}
-      onError={onReady}
-      alt=""
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full object-cover brightness-[0.72] contrast-[1.08]"
-      animate={{ scale: 1.08, x: offset.x, y: offset.y }}
-      transition={{ type: "spring", stiffness: 70, damping: 20 }}
-    />
-    {/* 텍스트 가독성과 몽환적인 다크 톤을 살려주는 그라데이션 오버레이 */}
-    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060308]/55 via-fuchsia-950/20 to-[#060308]" />
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-[size:24px_24px] opacity-[.06]" />
-
-    <div className="watermark pointer-events-none absolute left-1/2 top-[calc(50%+50px)] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(120px,30vw,521px)] uppercase tracking-[-4px]">Breakpack</div>
+  return <section id="top" onMouseMove={scrub} onMouseLeave={() => { lastX.current = null; }} className="relative flex h-screen h-[100dvh] min-h-[620px] flex-col overflow-hidden px-4 pb-8 pt-20 sm:px-6 sm:pb-12 sm:pt-24 md:px-8">
+    <video ref={videoRef} onLoadedData={onReady} onError={onReady} aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" src={videos.hero} muted playsInline preload="auto" />
+    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-[size:24px_24px] opacity-[.05]" />
+    <div className="watermark pointer-events-none absolute left-1/2 top-[calc(50%+50px)] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(120px,30vw,521px)] uppercase tracking-[-4px]">Gyulgyul</div>
     <Navbar visible={entranceComplete} /><div className="flex-1" />
     <motion.div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between" animate={{ opacity: entranceComplete ? 1 : 0 }} initial={{ opacity: 0 }} transition={{ duration: 1 }}><div className="flex flex-col gap-4"><h1 className="whitespace-nowrap text-[clamp(40px,10vw,100px)] font-normal leading-[.95] tracking-[-.03em] text-white"><ScrambleIn text="Full Stack" delay={200} triggered={entranceComplete} /><br /><ScrambleIn text="Security" delay={500} triggered={entranceComplete} /></h1><motion.p className="max-w-sm text-[13px] leading-relaxed text-white/60 sm:text-[15px]" initial={{ y: 25, opacity: 0 }} animate={entranceComplete ? { y: 0, opacity: 1 } : {}} transition={{ duration: 0.9, delay: 0.2, ease: [0.215, 0.61, 0.355, 1] }}>I&apos;m KIM KYUNG JIN, a full-stack developer interested in cloud and security. I build practical web services and the infrastructure that keeps them reliable.</motion.p></div><h1 className="whitespace-nowrap text-left text-[clamp(40px,10vw,100px)] font-normal leading-[.95] tracking-[-.03em] text-white md:text-right"><ScrambleIn text="CHA WON JE" delay={700} triggered={entranceComplete} /></h1></motion.div>
   </section>;
